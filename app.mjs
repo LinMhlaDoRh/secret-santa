@@ -21,9 +21,8 @@ function showError(title, message) {
 }
 
 function renderEnvelope(data) {
-  const personHeader = `${data.g} (Number #${data.s})`;
-  document.getElementById('sealed-person').textContent = personHeader;
-  document.getElementById('reveal-intro').textContent = `${personHeader}, your Secret Santa is:`;
+  document.getElementById('sealed-person').textContent = `Hi ${data.g} — Box #${data.s}`;
+  document.getElementById('reveal-intro').textContent = `Hi ${data.g} (#${data.s}), you're gifting:`;
   document.getElementById('reveal-target-slot').textContent = `BOX #${data.t}`;
   document.getElementById('reveal-receiver').textContent = data.r;
   showView('sealed');
