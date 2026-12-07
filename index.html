@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa — Sealed Envelope</title>
+  <meta property="og:title" content="🎄 Your Sealed Secret Santa Envelope" />
+  <meta property="og:description" content="Tap to break your private wax seal in your browser. Zero app install, 100% private." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#143D2B" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <section id="view-loading" class="card">
+      <p class="eyebrow">SECRET SANTA</p>
+      <h1>Checking your sealed envelope…</h1>
+    </section>
+
+    <section id="view-error" class="card hidden" role="alert">
+      <div class="icon-badge error-badge">!</div>
+      <p class="eyebrow">ENVELOPE LINK ISSUE</p>
+      <h1 id="error-title">Could not open envelope</h1>
+      <p id="error-message" class="muted"></p>
+      <p class="hint">Ask your organizer to resend the full WhatsApp link without cutting off any characters.</p>
+    </section>
+
+    <section id="view-sealed" class="card envelope-card hidden">
+      <p class="eyebrow" id="sealed-event"></p>
+      <h1>Envelope <span id="sealed-slot"></span></h1>
+      <p class="subhead">Claimed by <strong id="sealed-giver"></strong></p>
+
+      <div class="meta-pills">
+        <span class="pill" id="sealed-budget"></span>
+        <span class="pill" id="sealed-date"></span>
+      </div>
+
+      <div class="wax-stage">
+        <button id="btn-unseal" class="wax-seal" type="button" aria-label="Tap to break wax seal and reveal your Secret Santa match">
+          <span class="wax-ring">
+            <span class="wax-emoji">🎁</span>
+            <span class="wax-label">TAP TO<br />UNSEAL</span>
+          </span>
+        </button>
+      </div>
+
+      <p class="privacy-note">Make sure nobody is looking at your screen before breaking the seal.</p>
+      <div class="proof-chip">
+        <span>🔒 Hat Proof:</span>
+        <strong id="sealed-proof"></strong>
+      </div>
+    </section>
+
+    <section id="view-revealed" class="card reveal-card hidden">
+      <p class="eyebrow" id="reveal-event"></p>
+      <p class="reveal-intro">
+        <strong id="reveal-giver"></strong> (Number <span id="reveal-slot"></span>), your box points to:
+      </p>
+
+      <div class="match-box">
+        <div class="match-slot" id="reveal-target-slot"></div>
+        <div class="match-name" id="reveal-receiver"></div>
+      </div>
+
+      <div class="meta-pills">
+        <span class="pill" id="reveal-budget"></span>
+        <span class="pill" id="reveal-date"></span>
+      </div>
+
+      <div class="proof-chip">
+        <span>🔒 Verified Hat Proof:</span>
+        <strong id="reveal-proof"></strong>
+      </div>
+
+      <button id="btn-reseal" class="secondary-btn" type="button">Hide &amp; Re-Seal Screen</button>
+    </section>
+
+    <section id="view-verify" class="card hidden">
+      <p class="eyebrow">CHRISTMAS DAY PROOF CHECK</p>
+      <h1 id="verify-status">Checking draw proof…</h1>
+      <div class="proof-chip">
+        <span>Computed Proof Code:</span>
+        <strong id="verify-code"></strong>
+      </div>
+      <pre id="verify-details" class="code-box"></pre>
+      <p class="privacy-note">Computed locally in your browser using SHA-256. No server involved.</p>
+    </section>
+
+    <footer class="footer">
+      Decrypted privately on your device. Nothing is sent to any server.
+    </footer>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
