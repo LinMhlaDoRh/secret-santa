@@ -10,57 +10,61 @@
   <meta name="theme-color" content="#F3ECE1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <main class="shell">
     <section id="view-loading" class="card">
-      <div class="accent-bar" aria-hidden="true"></div>
       <h1 class="brand">Secret Santa</h1>
-      <div class="rule" aria-hidden="true"></div>
       <p class="muted">Loading…</p>
     </section>
 
     <section id="view-error" class="card hidden" role="alert">
-      <div class="accent-bar" aria-hidden="true"></div>
       <h1 class="brand">Secret Santa</h1>
-      <div class="rule" aria-hidden="true"></div>
       <p id="error-title" class="error-title">Could not open link</p>
       <p id="error-message" class="muted"></p>
     </section>
 
-    <section id="view-sealed" class="card hidden">
-      <div class="accent-bar" aria-hidden="true"></div>
-      <h1 class="brand">Secret Santa</h1>
-      <div class="rule" aria-hidden="true"></div>
-      <p class="person-line" id="sealed-person"></p>
-      <button id="btn-unseal" class="reveal-btn" type="button">Tap to reveal</button>
-    </section>
+    <div id="view-stage" class="stage hidden">
+      <div id="flip-card" class="flip-card">
+        <section id="view-sealed" class="card face face-front">
+          <h1 class="brand">Secret Santa</h1>
+          <p class="person-line" id="sealed-person"></p>
 
-    <section id="view-revealed" class="card hidden">
-      <div class="accent-bar" aria-hidden="true"></div>
-      <h1 class="brand">Secret Santa</h1>
-      <div class="rule" aria-hidden="true"></div>
-      <p class="reveal-label" id="reveal-intro"></p>
+          <div class="seal-stage">
+            <button id="btn-unseal" class="wax-seal" type="button" aria-label="Tap to reveal">
+              <span class="wax-surface">
+                <span class="wax-ring">
+                  <span class="wax-label">Tap to reveal</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </section>
 
-      <div class="match-box">
-        <div class="match-slot" id="reveal-target-slot"></div>
-        <div class="match-name" id="reveal-receiver"></div>
+        <section id="view-revealed" class="card face face-back" aria-hidden="true">
+          <h1 class="brand">Secret Santa</h1>
+          <p class="reveal-label" id="reveal-intro"></p>
+
+          <div class="match-box" id="match-box">
+            <div class="match-sheen" aria-hidden="true"></div>
+            <div class="match-slot" id="reveal-target-slot"></div>
+            <div class="match-name" id="reveal-receiver"></div>
+          </div>
+
+          <button id="btn-reseal" class="secondary-btn" type="button">Hide</button>
+        </section>
       </div>
-
-      <button id="btn-reseal" class="hide-btn" type="button">Hide</button>
-    </section>
+    </div>
 
     <section id="view-verify" class="card hidden">
-      <div class="accent-bar" aria-hidden="true"></div>
       <h1 class="brand">Secret Santa</h1>
-      <div class="rule" aria-hidden="true"></div>
       <p class="person-line" id="verify-status">Draw Proof</p>
       <p class="muted" id="verify-code"></p>
       <pre id="verify-details" class="code-box"></pre>
     </section>
   </main>
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=3"></script>
 </body>
 </html>

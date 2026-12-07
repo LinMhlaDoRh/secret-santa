@@ -2,8 +2,9 @@
   --bg: #f3ece1;
   --paper: #fcf9f3;
   --pine: #183d2c;
-  --crimson: #9e2a2b;
-  --crimson-hover: #822021;
+  --pine-hover: rgba(24, 61, 44, 0.08);
+  --crimson: #b3262e;
+  --crimson-dark: #87181f;
   --gold: #c99a49;
   --ink: #1e2420;
   --muted: #5c655f;
@@ -14,11 +15,16 @@
   box-sizing: border-box;
 }
 
+::selection {
+  background: rgba(179, 38, 46, 0.18);
+  color: var(--pine);
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--bg);
+  background: radial-gradient(circle at top, #fbf7ef 0%, #ede3d2 100%);
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -29,49 +35,29 @@ body {
 
 .shell {
   width: 100%;
-  max-width: 360px;
-}
-
-.card {
-  position: relative;
-  overflow: hidden;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 32px 24px 28px;
-  box-shadow: 0 6px 24px rgba(30, 36, 32, 0.07);
-  text-align: center;
-  animation: fadeUp 200ms ease-out;
-}
-
-.accent-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--crimson);
+  max-width: 376px;
 }
 
 .hidden {
-  display: none;
+  display: none !important;
+}
+
+.card {
+  background: var(--paper);
+  border: 1.5px solid rgba(201, 154, 73, 0.55);
+  border-radius: 20px;
+  padding: 32px 24px 28px;
+  box-shadow: 0 14px 36px rgba(24, 61, 44, 0.1);
+  text-align: center;
 }
 
 .brand {
-  margin: 4px 0 0;
+  margin: 0 0 10px;
   font-family: "Playfair Display", Georgia, serif;
-  font-size: 27px;
-  font-weight: 600;
+  font-size: 28px;
+  font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--pine);
-}
-
-.rule {
-  width: 34px;
-  height: 1.5px;
-  background: var(--gold);
-  margin: 12px auto 18px;
-  border-radius: 2px;
 }
 
 .person-line,
@@ -96,43 +82,172 @@ body {
   color: var(--crimson);
 }
 
-.reveal-btn {
-  display: inline-block;
-  min-width: 180px;
-  padding: 13px 28px;
+/* 3D Reveal Stage */
+.stage {
+  perspective: 1100px;
+}
+
+.flip-card {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.flip-card.animate-flip {
+  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flip-card.instant-flip {
+  transition: none;
+}
+
+.flip-card.is-revealed {
+  transform: rotateY(180deg);
+}
+
+.face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.face-back {
+  transform: rotateY(180deg);
+}
+
+/* Original Round Wax Seal Button (child carries hover transform) */
+.seal-stage {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 4px;
+}
+
+.wax-seal {
+  width: 156px;
+  height: 156px;
+  padding: 0;
   border: none;
-  border-radius: 8px;
-  background: var(--crimson);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  border-radius: 50%;
+  background: transparent;
   cursor: pointer;
-  transition: background-color 140ms ease, transform 120ms ease;
+  outline: none;
 }
 
-.reveal-btn:hover {
-  background: var(--crimson-hover);
+.wax-seal:focus-visible .wax-surface {
+  box-shadow: 0 0 0 4px rgba(201, 154, 73, 0.5), 0 12px 26px rgba(135, 24, 31, 0.34);
 }
 
-.reveal-btn:active {
-  transform: scale(0.98);
+.wax-surface {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #d63840, var(--crimson-dark));
+  box-shadow: 0 12px 26px rgba(135, 24, 31, 0.34), inset 0 2px 6px rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease;
 }
 
+.wax-seal:hover .wax-surface {
+  transform: scale(1.04);
+  box-shadow: 0 16px 32px rgba(135, 24, 31, 0.4), inset 0 2px 6px rgba(255, 255, 255, 0.32);
+}
+
+.wax-seal:active .wax-surface {
+  transform: scale(0.95);
+}
+
+.wax-ring {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 2px dashed rgba(252, 249, 243, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  color: var(--paper);
+}
+
+.wax-label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+/* Phase 1: Tactile seal tension & break (first reveal only) */
+.wax-seal.is-cracking .wax-surface {
+  animation: sealCrack 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+}
+
+@keyframes sealCrack {
+  0% {
+    transform: scale(0.94);
+    box-shadow: 0 6px 14px rgba(135, 24, 31, 0.35);
+  }
+  25% {
+    transform: scale(0.91) rotate(-3deg);
+  }
+  50% {
+    transform: scale(0.93) rotate(3deg);
+    box-shadow: 0 0 0 6px rgba(201, 154, 73, 0.42), 0 10px 24px rgba(135, 24, 31, 0.45);
+  }
+  75% {
+    transform: scale(1.05) rotate(-1.5deg);
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0.25;
+  }
+}
+
+/* Compact Gift-Tag Match Box */
 .match-box {
-  max-width: 230px;
-  margin: 0 auto 20px;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 236px;
+  margin: 0 auto 22px;
   background: var(--pine);
   color: var(--paper);
-  border: 1px solid rgba(201, 154, 73, 0.55);
-  border-radius: 10px;
-  padding: 15px 18px 18px;
+  border: 1.5px solid rgba(201, 154, 73, 0.65);
+  border-radius: 12px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 8px 20px rgba(24, 61, 44, 0.2);
+}
+
+.match-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(228, 197, 134, 0.28) 48%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.match-box.dramatic-reveal .match-sheen {
+  animation: goldSheen 720ms 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes goldSheen {
+  to {
+    transform: translateX(130%);
+  }
 }
 
 .match-slot {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #e4c586;
@@ -141,28 +256,54 @@ body {
 
 .match-name {
   font-family: "Playfair Display", Georgia, serif;
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 700;
   line-height: 1.2;
   word-break: break-word;
 }
 
-.hide-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 8px 20px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease;
+/* Phase 3: Suspenseful focus-unveil on the recipient name (first reveal only) */
+.match-box.dramatic-reveal .match-name {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(6px) scale(0.96);
+  animation: nameUnveil 540ms 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.hide-btn:hover {
-  border-color: var(--pine);
+@keyframes nameUnveil {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Strong, confident pine-outlined Hide button */
+.secondary-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--pine);
+  background: transparent;
   color: var(--pine);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.secondary-btn:hover {
+  background: var(--pine-hover);
+}
+
+.secondary-btn:active {
+  transform: scale(0.98);
+}
+
+.secondary-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .code-box {
@@ -178,13 +319,16 @@ body {
   margin: 14px 0 0;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@media (prefers-reduced-motion: reduce) {
+  .flip-card.animate-flip {
+    transition: none;
   }
-  to {
+  .wax-seal.is-cracking .wax-surface,
+  .match-box.dramatic-reveal .match-sheen,
+  .match-box.dramatic-reveal .match-name {
+    animation: none;
     opacity: 1;
-    transform: translateY(0);
+    filter: none;
+    transform: none;
   }
 }
