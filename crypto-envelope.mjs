@@ -50,9 +50,9 @@ function validatePayload(obj) {
   if (!obj || typeof obj !== 'object') {
     throw new Error('Invalid or corrupted envelope payload');
   }
-  const requiredStrings = ['e', 'b', 'd', 'g', 'r', 'p'];
+  const requiredStrings = ['g', 'r'];
   for (const field of requiredStrings) {
-    if (typeof obj[field] !== 'string' || obj[field].length === 0) {
+    if (typeof obj[field] !== 'string' || obj[field].trim().length === 0) {
       throw new Error(`Invalid or corrupted envelope field: ${field}`);
     }
   }

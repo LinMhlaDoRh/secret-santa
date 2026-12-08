@@ -119,6 +119,11 @@ body {
   transform: rotateY(180deg);
 }
 
+.flip-card:not(.is-revealed) .face-back,
+.flip-card.is-revealed .face-front {
+  pointer-events: none;
+}
+
 /* Original Round Wax Seal Button (child carries hover transform) */
 .seal-stage {
   display: flex;

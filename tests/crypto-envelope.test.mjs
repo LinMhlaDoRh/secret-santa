@@ -29,21 +29,18 @@ test('Base64URL rejects invalid characters and impossible length (mod 4 === 1)',
   assert.throws(() => decodeBase64Url('a'), /Invalid Base64URL/i);
 });
 
-test('encryptEnvelope and decryptEnvelope round-trip adversarial Unicode & punctuation', async () => {
+test('encryptEnvelope and decryptEnvelope round-trip slim payload without redundant fields', async () => {
   const payload = {
     v: 1,
-    e: 'Family Xmas "2026" 🎄',
-    b: 'R250',
-    d: '25 Dec 2026',
     s: 1,
     g: 'Zoë O\'Connor',
     t: 5,
-    r: 'Sipho\\Jr "Ace"\nLine2 🎁',
-    p: 'A9F3-82C1',
+    r: 'Sipho\\Jr "Ace" 🎁',
   };
 
   const token = await encryptEnvelope(payload);
   assert.match(token, /^[A-Za-z0-9_-]+$/);
+  assert.ok(token.length < 180, `Expected compact token < 180 chars, got ${token.length}`);
 
   const raw = decodeBase64Url(token);
   assert.equal(raw[0], VERSION_BYTE);
@@ -52,18 +49,28 @@ test('encryptEnvelope and decryptEnvelope round-trip adversarial Unicode & punct
   assert.deepEqual(decrypted, payload);
 });
 
-test('encryptEnvelope generates unique key, IV, and token on every call', async () => {
-  const payload = {
+test('decryptEnvelope remains backwards-compatible with legacy 9-field payloads', async () => {
+  const legacyPayload = {
     v: 1,
-    e: 'Office Santa',
-    b: 'R200',
-    d: '20 Dec',
+    e: 'Family Xmas',
+    b: 'R250',
+    d: '25 Dec',
     s: 2,
     g: 'Thandi',
     t: 4,
     r: 'Mandla',
-    p: '1122-3344',
+    p: 'A9F3-82C1',
   };
+  const token = await encryptEnvelope(legacyPayload);
+  const decrypted = await decryptEnvelope(token);
+  assert.equal(decrypted.s, 2);
+  assert.equal(decrypted.g, 'Thandi');
+  assert.equal(decrypted.t, 4);
+  assert.equal(decrypted.r, 'Mandla');
+});
+
+test('encryptEnvelope generates unique key, IV, and token on every call', async () => {
+  const payload = { v: 1, s: 2, g: 'Thandi', t: 4, r: 'Mandla' };
 
   const tokens = new Set();
   const keys = new Set();
@@ -82,22 +89,11 @@ test('encryptEnvelope generates unique key, IV, and token on every call', async 
 });
 
 test('decryptEnvelope rejects 1-bit tampering in IV, ciphertext, or GCM auth tag', async () => {
-  const payload = {
-    v: 1,
-    e: 'Cousins Draw',
-    b: 'R300',
-    d: '25 Dec',
-    s: 3,
-    g: 'Linda',
-    t: 6,
-    r: 'Bongani',
-    p: 'DEAD-BEEF',
-  };
+  const payload = { v: 1, s: 3, g: 'Linda', t: 6, r: 'Bongani' };
 
   const token = await encryptEnvelope(payload);
   const original = decodeBase64Url(token);
 
-  // Flip 1 bit in IV (offset 17), ciphertext (offset 30), and auth tag (last byte)
   for (const offset of [17, 30, original.length - 1]) {
     const tampered = new Uint8Array(original);
     tampered[offset] ^= 0x01;
@@ -109,23 +105,12 @@ test('decryptEnvelope rejects 1-bit tampering in IV, ciphertext, or GCM auth tag
   }
 });
 
-test('decryptEnvelope rejects empty, truncated, wrong-version, and malformed tokens', async () => {
+test('decryptEnvelope rejects empty, truncated, wrong-version, self-draw, and malformed tokens', async () => {
   await assert.rejects(() => decryptEnvelope(''), /Missing/i);
   await assert.rejects(() => decryptEnvelope('abc'), /Invalid or corrupted/i);
+  await assert.rejects(() => encryptEnvelope({ v: 1, s: 2, g: 'A', t: 2, r: 'B' }), /slot/i);
 
-  const valid = decodeBase64Url(
-    await encryptEnvelope({
-      v: 1,
-      e: 'Test',
-      b: 'R100',
-      d: 'Dec 25',
-      s: 1,
-      g: 'A',
-      t: 2,
-      r: 'B',
-      p: '0000-1111',
-    })
-  );
+  const valid = decodeBase64Url(await encryptEnvelope({ v: 1, s: 1, g: 'A', t: 2, r: 'B' }));
 
   const wrongVersion = new Uint8Array(valid);
   wrongVersion[0] = 0x02;
